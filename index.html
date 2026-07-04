@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Profile Finder</title>
+  <!-- Tailwind CSS CDN orqali -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-900 text-white flex flex-col items-center py-10 px-4">
+
+  <h1 class="text-2xl font-bold mb-6 text-emerald-400">GitHub Profile Finder</h1>
+  
+  <!-- Qidiruv bo'limi -->
+  <div class="flex gap-2 w-full max-w-md mb-8">
+    <input 
+      type="text" 
+      id="usernameInput"
+      placeholder="GitHub username..." 
+      class="flex-1 px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-emerald-400 text-white"
+    />
+    <button 
+      onclick="fetchUser()"
+      class="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 font-semibold rounded-lg transition"
+    >
+      Qidirish
+    </button>
+  </div>
+
+  <p id="errorMessage" class="text-red-400 hidden"></p>
+
+  <!-- Profil kartasi -->
+  <div id="profileCard" class="bg-slate-800 p-6 rounded-xl border border-slate-700 max-w-md w-full text-center shadow-xl hidden">
+    <img id="avatar" src="" alt="avatar" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-emerald-400" />
+    <h2 id="name" class="text-2xl font-bold"></h2>
+    <p id="login" class="text-slate-400 text-sm mb-4"></p>
+    <p id="bio" class="text-slate-300 mb-4 italic"></p>
+    
+    <div class="grid grid-cols-3 gap-2 text-sm bg-slate-900 p-3 rounded-lg">
+      <div>
+        <div id="repos" class="font-bold text-emerald-400">0</div>
+        <div class="text-xs text-slate-400">Repos</div>
+      </div>
+      <div>
+        <div id="followers" class="font-bold text-emerald-400">0</div>
+        <div class="text-xs text-slate-400">Followers</div>
+      </div>
+      <div>
+        <div id="following" class="font-bold text-emerald-400">0</div>
+        <div class="text-xs text-slate-400">Following</div>
+      </div>
+    </div>
+    <a id="profileLink" href="#" target="_blank" class="block mt-5 text-center py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm font-medium transition">
+      Profilni ochish
+    </a>
+  </div>
+
+  <!-- JavaScript qismi -->
+  <script>
+    async function fetchUser() {
+      const username = document.getElementById('usernameInput').value;
+      const errorMsg = document.getElementById('errorMessage');
+      const card = document.getElementById('profileCard');
+      
+      if (!username) return;
+      
+      errorMsg.classList.add('hidden');
+      card.classList.add('hidden');
+      
+      try {
+        const res = await fetch(`https://api.github.com/users/${username}`);
+        if (!res.ok) throw new Error('Foydalanuvchi topilmadi');
+        const data = await res.json();
+        
+        // Ma'lumotlarni joylashtirish
+        document.getElementById('avatar').src = data.avatar_url;
+        document.getElementById('name').innerText = data.name || data.login;
+        document.getElementById('login').innerText = '@' + data.login;
+        document.getElementById('bio').innerText = data.bio ? `"${data.bio}"` : '';
+        document.getElementById('repos').innerText = data.public_repos;
+        document.getElementById('followers').innerText = data.followers;
+        document.getElementById('following').innerText = data.following;
+        document.getElementById('profileLink').href = data.html_url;
+        
+        card.classList.remove('hidden');
+      } catch (err) {
+        errorMsg.innerText = err.message;
+        errorMsg.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
